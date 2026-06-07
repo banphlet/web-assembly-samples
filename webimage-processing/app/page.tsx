@@ -31,8 +31,8 @@ export default function Home() {
       setWorking(true);
       try {
         const bytes = await readFileAsBytes(file);
-        const out = processor.compress(bytes, 60);
-          const blob = new Blob([out.slice()], { type: file.type });
+        const out = await processor.compress(bytes, 60);
+        const blob = new Blob([out.slice()], { type: file.type });
         setResult({
           url: URL.createObjectURL(blob),
           originalSize: bytes.byteLength,
@@ -54,8 +54,8 @@ export default function Home() {
       setWorking(true);
       try {
         const bytes = await readFileAsBytes(file);
-        const out = processor.resize(bytes, 400, 0);
-          const blob = new Blob([out.slice()], { type: file.type });
+        const out = await processor.resize(bytes, 400, 0);
+        const blob = new Blob([out.slice()], { type: file.type });
         setResult({
           url: URL.createObjectURL(blob),
           originalSize: bytes.byteLength,
