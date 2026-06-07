@@ -39,7 +39,7 @@ type WorkerStatus =
     };
 
 interface ImageProcessor {
-  /** Compress an image buffer. quality: 1–100 (JPEG only; ignored for PNG/WebP). */
+  /** Compress an image buffer. quality: 1–100 (JPEG only; PNG/WebP use lossless). */
   compress(data: Uint8Array, quality: number): Promise<Uint8Array>;
   /** Resize an image. Pass 0 for width or height to preserve the aspect ratio. */
   resize(data: Uint8Array, width: number, height: number): Promise<Uint8Array>;

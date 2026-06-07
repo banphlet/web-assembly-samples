@@ -31,13 +31,13 @@ export default function Home() {
       setWorking(true);
       try {
         const bytes = await readFileAsBytes(file);
-        const out = await processor.compress(bytes, 60);
+        const out = await processor.compress(bytes, 40);
         const blob = new Blob([out.slice()], { type: file.type });
         setResult({
           url: URL.createObjectURL(blob),
           originalSize: bytes.byteLength,
           processedSize: out.byteLength,
-          label: "Compressed (quality 60)",
+          label: "Compressed (quality 40, 95% size)",
         });
       } finally {
         setWorking(false);

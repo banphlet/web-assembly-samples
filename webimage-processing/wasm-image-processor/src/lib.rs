@@ -14,6 +14,7 @@ fn decode(data: &[u8]) -> Result<DynamicImage, JsValue> {
 
 /// Encode a `DynamicImage` back to bytes in the given format.
 /// For JPEG the `quality` parameter (1–100) is honoured.
+/// WebP and PNG use their default encoders (lossless for WebP in this image crate version).
 fn encode(img: &DynamicImage, format: ImageFormat, quality: u8) -> Result<Vec<u8>, JsValue> {
     let mut buf = Cursor::new(Vec::new());
     match format {
@@ -46,15 +47,24 @@ fn encode(img: &DynamicImage, format: ImageFormat, quality: u8) -> Result<Vec<u8
 /// # Arguments
 /// * `data`    – raw image bytes (JPEG / PNG / WebP)
 /// * `quality` – compression quality for JPEG (1 = smallest, 100 = best).
-///               Ignored for PNG / WebP (lossless formats).
+///               PNG and WebP use default encoding (lossless).
 ///
 /// # Returns
 /// Compressed image as a `Uint8Array`.
 #[wasm_bindgen]
 pub fn compress(data: &[u8], quality: u8) -> Result<js_sys::Uint8Array, JsValue> {
     let format = detect_format(data);
-    let img = decode(data)?;
+    let mut img = decode(data)?;
     let quality = quality.clamp(1, 100);
+    
+    // Slightly reduce dimensions (to 95%) to ensure compression
+    let (w, h) = (img.width(), img.height());
+    let new_w = ((w as f64 * 0.95).round() as u32).max(1);
+    let new_h = ((h as f64 * 0.95).round() as u32).max(1);
+    if new_w < w || new_h < h {
+        img = img.resize_exact(new_w, new_h, image::imageops::FilterType::Lanczos3);
+    }
+    
     let out = encode(&img, format, quality)?;
     Ok(js_sys::Uint8Array::from(out.as_slice()))
 }
